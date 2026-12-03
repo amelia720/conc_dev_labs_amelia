@@ -30,7 +30,7 @@ import (
 	"time"
 )
 
-// Start two go routines and use a channel to make both finish Part A before starting Part B
+// main starts two go routines and use a channel to make both finish Part A before starting Part B
 func main() {
 	var wg sync.WaitGroup
 	barrier := make(chan bool) // create an unbuffered channel
