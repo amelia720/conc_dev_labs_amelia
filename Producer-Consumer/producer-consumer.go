@@ -20,6 +20,7 @@
 // Uses a mutex so multiple go routines can safely add to the same counter.
 // --------------------------------------------
 
+// Package main demonstrates sending events from a producer to a consumer through a channel.
 package main
 
 import (
@@ -27,7 +28,7 @@ import (
 	"sync"
 )
 
-// Create events and add them to the buffer
+// producer sends ten events to the buffer, then closes it.
 func producer(theBuffer chan int, wg *sync.WaitGroup) {
 	for i := range 10 {
 		theBuffer <- i // wait here if buffer is full
@@ -36,7 +37,7 @@ func producer(theBuffer chan int, wg *sync.WaitGroup) {
 	wg.Done()
 }
 
-// Take events from the buffer and consume them
+// consumer reads and prints events until the buffer is closed.
 func consumer(theBuffer chan int, wg *sync.WaitGroup) {
 	for event := range theBuffer {
 		fmt.Println("Consumed event", event)
@@ -44,6 +45,7 @@ func consumer(theBuffer chan int, wg *sync.WaitGroup) {
 	wg.Done()
 }
 
+// main starts the producer and consumer, then waits for both to finish.
 func main() {
 	var wg sync.WaitGroup
 	theBuffer := make(chan int, 20) // buffer holds up to 20 events

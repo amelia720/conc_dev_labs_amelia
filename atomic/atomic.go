@@ -17,11 +17,12 @@
 // Author: Joseph Kehoe (Joseph.Kehoe@setu.ie)
 // Created on 30/9/2024
 // Modified by: Amelia Hamulewicz (C00296605@setu.ie)
-// Date modifed: 21/09/2026
+// Date modified: 21/09/2026
 // Description:
-// Use an atomic variable so multiple go routines can add the same counter safely.
+// Use an atomic variable so multiple go routines can add to the same counter safely.
 // --------------------------------------------
 
+// Package main uses an atomic variable so multiple goroutines can safely add to the same counter.
 package main
 
 import (
@@ -30,28 +31,29 @@ import (
 	"sync/atomic"
 )
 
-func addsAtomic(n int, total *atomic.Int64, wg *sync.WaitGroup) bool {
-	for i := 0; i < n; i++ {
+// addsAtomic adds a number to the total and marks wg as done when finished.
+func addsAtomic(n int, total *atomic.Int64, wg *sync.WaitGroup) {
+	for range n {
 		total.Add(1)
 	}
-	wg.Done() //let waitgroup know we have finished
-	return true
+	wg.Done() // let waitgroup know we have finished
 }
 
+// main starts ten goroutines, waits for them to finish, and prints the shared total.
 func main() {
 
 	var total atomic.Int64
 	var wg sync.WaitGroup
 
-	//for loop using range option
+	// for loop using range option
 	for i := range 10 {
-		//the waitgroup is used as a barrier
-		// init it to number of go routines
+		// the waitgroup is used as a barrier
+		// initialise it to the number of go routines
 		wg.Add(1)
 		fmt.Println("go Routine ", i)
 		go addsAtomic(1000, &total, &wg)
 	}
-	wg.Wait() //wait here until everyone (10 go routines) is done
+	wg.Wait() // wait here until everyone (10 go routines) is done
 	fmt.Println(total.Load())
 
 }

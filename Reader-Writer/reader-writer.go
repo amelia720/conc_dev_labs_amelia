@@ -20,6 +20,7 @@
 // Uses mutexes to allow multiple readers or one writer at a time.
 // --------------------------------------------
 
+// Package main demonstrates allowing multiple readers or one writer to access shared data.
 package main
 
 import (
@@ -28,7 +29,7 @@ import (
 	"time"
 )
 
-// Read the shared data
+// reader reads the shared data while preventing writers from changing it.
 func reader(id int, readerLock *sync.Mutex, writerLock *sync.Mutex,
 	readerCount *int, data *int, wg *sync.WaitGroup) {
 
@@ -57,7 +58,7 @@ func reader(id int, readerLock *sync.Mutex, writerLock *sync.Mutex,
 	wg.Done()
 }
 
-// Change the shared data
+// writer changes the shared data while preventing readers and other writers from accessing it.
 func writer(id int, writerLock *sync.Mutex,
 	data *int, wg *sync.WaitGroup) {
 
@@ -72,6 +73,7 @@ func writer(id int, writerLock *sync.Mutex,
 	wg.Done()
 }
 
+// main starts five readers and two writers, then prints the final data.
 func main() {
 	var wg sync.WaitGroup
 	var readerLock sync.Mutex

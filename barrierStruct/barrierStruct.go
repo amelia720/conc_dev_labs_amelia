@@ -17,10 +17,12 @@
 // Author: Joseph Kehoe (Joseph.Kehoe@setu.ie)
 // Created on 30/9/2024
 // Modified by: Amelia Hamulewicz (C00296605@setu.ie)
-// Date modifed: 21/09/2026
+// Date modified: 21/09/2026
 // Description:
-// Uses a barrier struct to make all go routines wait until everyone finishes Part A... then starts Part B.
+// Uses a barrier struct to make all go routines wait until everyone finishes Part A... then starts Part B. (Rendevous)
 // --------------------------------------------
+
+// Package main uses a barrier struct to make all go routines wait until everyone finishes Part A... then starts Part B.
 package main
 
 import (
@@ -30,7 +32,7 @@ import (
 	"time"
 )
 
-// Create a barrier data type
+// barrier makes goroutines wait until they have all reached the same point.
 type barrier struct {
 	theChan chan bool
 	theLock sync.Mutex
@@ -38,8 +40,7 @@ type barrier struct {
 	count   int
 }
 
-// creates a properly initialised barrier
-// N== number of threads (go Routines)
+// createBarrier creates a barrier for N goroutines.
 func createBarrier(N int) barrier {
 	theBarrier := barrier{
 		theChan: make(chan bool),
@@ -49,8 +50,7 @@ func createBarrier(N int) barrier {
 	return theBarrier
 }
 
-// Method belonging to barrier data type
-// Blocks until everyone reaches this point then lets everyone continue
+// wait blocks everyone until all go-routines reach this point and then lets everyone continue
 func (b *barrier) wait() {
 	b.theLock.Lock()
 	b.count++
@@ -66,7 +66,10 @@ func (b *barrier) wait() {
 		b.theChan <- true
 	}
 } //wait
+
 // Start a go routine using the shared barrier
+
+// WorkWithRendezvous runs one worker through Part A, waits at the shared barrier, then runs Part B.
 func WorkWithRendezvous(wg *sync.WaitGroup, Num int, theBarrier *barrier) bool {
 	var X time.Duration
 	X = time.Duration(rand.IntN(5))
@@ -79,7 +82,7 @@ func WorkWithRendezvous(wg *sync.WaitGroup, Num int, theBarrier *barrier) bool {
 	return true
 }
 
-// Start five go routines and wait for them to finish
+// main starts five workers and waits for them to finish.
 func main() {
 	var wg sync.WaitGroup
 	barrier := createBarrier(5)

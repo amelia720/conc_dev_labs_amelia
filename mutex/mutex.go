@@ -17,11 +17,12 @@
 // Author: Joseph Kehoe (Joseph.Kehoe@setu.ie)
 // Created on 30/9/2024
 // Modified by: Amelia Hamulewicz (C00296605@setu.ie)
-// Date modifed: 21/09/2025
+// Date modified: 21/09/2025
 // Description:
 // Uses a mutex so multiple go routines can safely add to the same counter.
 // --------------------------------------------
 
+// Package main uses a mutex so multiple goroutines can safely update a shared counter.
 package main
 
 import (
@@ -29,7 +30,7 @@ import (
 	"sync"
 )
 
-// use a mutex to safely add to the shared counter
+// adds increments the shared counter n times and marks the wait group as done.
 func adds(n int, theLock *sync.Mutex, total *int64, wg *sync.WaitGroup) bool {
 	for i := 0; i < n; i++ {
 		theLock.Lock()
@@ -40,6 +41,7 @@ func adds(n int, theLock *sync.Mutex, total *int64, wg *sync.WaitGroup) bool {
 	return true
 }
 
+// main starts ten goroutines, waits for them to finish, and prints the counter.
 func main() {
 
 	//theLock will be passed by reference between go routines

@@ -18,11 +18,12 @@
 // Created on 30/9/2024
 // Modified by: Amelia Hamulewicz (C00296605@setu.ie)
 // Group I worked with: Mark Lambert, Dorian Nowacki, Adam Noonan
-// Date modifed: 21/09/2026
+// Date modified: 21/09/2026
 // Description:
 // Use a barrier so that all go routines print Part A before they print Part B
 // --------------------------------------------
 
+// Package main demonstrates a barrier that makes all goroutines finish Part A before Part B.
 package main
 
 import (
@@ -34,7 +35,7 @@ import (
 	"golang.org/x/sync/semaphore"
 )
 
-// Complete Part A, wait at barrier, and then complete Part B
+// doStuff completes Part A, waits at the barrier, and then completes Part B.
 func doStuff(goNum int, wg *sync.WaitGroup, count *int, countLock *sync.Mutex, barrier *semaphore.Weighted, ctx2 context.Context) bool {
 	time.Sleep(time.Second)      // wait 1 second as part A does its work
 	fmt.Println("Part A", goNum) // print that part A finished
@@ -55,6 +56,7 @@ func doStuff(goNum int, wg *sync.WaitGroup, count *int, countLock *sync.Mutex, b
 	return true
 }
 
+// main starts ten goroutines and waits for them to finish.
 func main() {
 	totalRoutines := 10
 	var wg sync.WaitGroup

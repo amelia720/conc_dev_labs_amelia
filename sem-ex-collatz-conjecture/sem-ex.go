@@ -1,9 +1,29 @@
-//--------------------------------------------
-// Author: Amelia Hamulewicz (C00296605@setu.ie)
-// Created on 21/09/2025
-// Modified by: Amelia Hamulewicz
-//--------------------------------------------
+//Copyright (C) 2024 Dr. Joseph Kehoe
 
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+// --------------------------------------------
+// Author: Joseph Kehoe (Joseph.Kehoe@setu.ie)
+// Created on 30/9/2024
+// Modified by: Amelia Hamulewicz (C00296605@setu.ie)
+// Group I worked with: Mark Lambert, Dorian Nowacki, Adam Noonan
+// Date modifed: 21/09/2026
+// Description:
+// Calculates how many steps the numbers 1 to 64 take to reach 1 using goroutines.
+// --------------------------------------------
+
+// Package main demonstrates limiting concurrent Collatz calculations with a semaphore.
 package main
 
 import (
@@ -15,11 +35,7 @@ import (
 	"golang.org/x/sync/semaphore"
 )
 
-// Example_workerPool demonstrates how to use a semaphore to limit the number of
-// goroutines working on parallel tasks.
-//
-// This use of a semaphore mimics a typical “worker pool” pattern, but without
-// the need to explicitly shut down idle workers when the work is done.
+// main calculates Collatz steps for the numbers 1 through 64 using up to maxWorkers goroutines.
 func main() {
 	ctx := context.TODO()
 
@@ -52,12 +68,14 @@ func main() {
 		log.Printf("Failed to acquire semaphore: %v", err)
 	}
 
-	fmt.Println(out)
+	for i, steps := range out {
+		fmt.Printf("Starting number %d takes %d steps to reach 1\n", i+1, steps)
+	}
 
 }
 
-// collatzSteps computes the number of steps to reach 1 under the Collatz
-// conjecture. (See https://en.wikipedia.org/wiki/Collatz_conjecture.)
+// collatzSteps counts how many steps n takes to reach 1.
+// n must be greater than 0.
 func collatzSteps(n int) (steps int) {
 	if n <= 0 {
 		panic("nonpositive input")

@@ -23,6 +23,7 @@
 // Uses two channels so all go routines finish Part A before starting Part B.
 // --------------------------------------------
 
+// Package main uses two channels to make all goroutines finish Part A before starting Part B.
 package main
 
 import (
@@ -32,45 +33,40 @@ import (
 	"time"
 )
 
-// Global variables shared between functions --A BAD IDEA
-var aArrived = make(chan bool) // signals that a goroutine finished Part A
-var bArrived = make(chan bool) // allows a goroutine to start Part B
-
-// print Part A, signal, then print Part B
-func WorkWithRendezvous(wg *sync.WaitGroup, Num int) bool {
-	var X time.Duration
-	X = time.Duration(rand.IntN(5)) // choose a random wait time from 0 to 4 seconds
-	time.Sleep(X * time.Second)     //wait random time amount
+// WorkWithRendezvous prints Part A, signals that it is done, then waits to print Part B.
+func WorkWithRendezvous(wg *sync.WaitGroup, Num int, aArrived chan bool, bArrived chan bool) bool {
+	X := time.Duration(rand.IntN(5))
+	time.Sleep(X * time.Second)
 	fmt.Println("Part A", Num)
 
-	//Rendezvous here
-	aArrived <- true // tell main that this goroutine finished Part A
-	<-bArrived       // wait until all goroutines finish Part A
+	aArrived <- true // Tell main that Part A is finished.
+	<-bArrived       // Wait until main allows Part B to start.
 
 	fmt.Println("PartB", Num)
 	wg.Done()
 	return true
 }
 
-// Start five go routines and let them continue once all finish Part A
+// main starts five goroutines and lets them start Part B after all finish Part A.
 func main() {
 	var wg sync.WaitGroup
 	threadCount := 5
 
+	aArrived := make(chan bool)
+	bArrived := make(chan bool)
+
 	wg.Add(threadCount)
-	for N := range threadCount { //starts go routines... doesnt wait for them to finish
-		go WorkWithRendezvous(&wg, N)
+	for N := range threadCount {
+		go WorkWithRendezvous(&wg, N, aArrived, bArrived)
 	}
 
-	// all a's wait for b (Mark Lambert helped here)
 	for range threadCount {
-		<-aArrived //wait for one go routine to signal that it finsihed part A
+		<-aArrived // Wait for each goroutine to finish Part A.
 	}
-	// all b's wait for a
+
 	for range threadCount {
-		bArrived <- true //send signal (allow one go routine start part B
+		bArrived <- true // Allow one goroutine to start Part B.
 	}
 
-	wg.Wait() //wait here until everyone (10 go routines) is done
-
+	wg.Wait()
 }

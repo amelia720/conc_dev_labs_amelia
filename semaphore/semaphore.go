@@ -22,6 +22,8 @@
 // Description:
 // Uses a semaphore made with a buffered channel so only five tasks can run at a time.
 // --------------------------------------------
+
+// Package main demonstrates limiting concurrent tasks with a channel-based semaphore.
 package main
 
 import (
@@ -30,9 +32,9 @@ import (
 	"time"
 )
 
-// make struct containing channel
-// add init, acquire and release
+// semaphore limits how many tasks can run at the same time.
 type semaphore struct {
+	// theCounter holds a slot for each task using the semaphore.
 	theCounter chan struct{}
 }
 
@@ -53,7 +55,7 @@ func Release(sem *semaphore) {
 	<-sem.theCounter
 }
 
-// Start 20 tasks, allowing up to five to run at once
+// main starts twenty tasks and allows up to five to run at once.
 func main() {
 	maxGoroutines := 5
 	sem := Init(maxGoroutines) // set semaphore limit to 5

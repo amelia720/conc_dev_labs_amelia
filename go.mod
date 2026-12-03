@@ -1,4 +1,4 @@
-module awesomeProject1
+module github.com/amelia720/conc_dev_labs_amelia
 
 go 1.27.1
 

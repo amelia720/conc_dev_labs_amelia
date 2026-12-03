@@ -18,11 +18,12 @@
 // Author: Joseph Kehoe (Joseph.Kehoe@setu.ie)
 // Created on 30/9/2024
 // Modified by: Amelia Hamulewicz (C00296605@setu.ie)
-// Date modifed: 05/10/2024
+// Date modified: 05/10/2024
 // Description:
 // Uses a barrier struct to make all go routines wait until everyone finishes Part A... then starts Part B.
 // --------------------------------------------
 
+// Package main simulates five philosophers sharing forks while they think and eat.
 package main
 
 import (
@@ -32,7 +33,7 @@ import (
 	"time"
 )
 
-// Philosopher is thinking for a random amount of time
+// think waits for a random time and prints that the philosopher is thinking.
 func think(index int) {
 	var X time.Duration
 	X = time.Duration(rand.IntN(5)) // set random number from 1-5
@@ -40,7 +41,7 @@ func think(index int) {
 	fmt.Println("Phil: ", index, "was thinking")
 }
 
-// Philosopher is eating for a random amount of time
+// eat waits for a random time and prints that the philosopher is eating.
 func eat(index int) {
 	var X time.Duration
 	X = time.Duration(rand.IntN(5)) // set random number from 1-5
@@ -48,7 +49,7 @@ func eat(index int) {
 	fmt.Println("Phil: ", index, "was eating")
 }
 
-// Acquires 2 forks needed by a philosopher
+// getForks acquires the two forks needed by a philosopher.
 func getForks(index int, forks map[int]chan bool) {
 	if index == 0 { //if you/re the first philosopher
 		forks[(index+1)%5] <- true //philosopher 0 takes fork 1
@@ -59,13 +60,13 @@ func getForks(index int, forks map[int]chan bool) {
 	}
 }
 
-// release both forks so other philosophers can use them
+// putForks releases both forks so other philosophers can use them.
 func putForks(index int, forks map[int]chan bool) {
 	<-forks[index]
 	<-forks[(index+1)%5]
 }
 
-// This function repeatedly makes a philosopher think, get forks, eat, and put forks back onto the table.
+// doPhilStuff repeatedly makes a philosopher think, acquire forks, eat, and release the forks.
 func doPhilStuff(index int, wg *sync.WaitGroup, forks map[int]chan bool) {
 	for {
 		think(index)
@@ -76,6 +77,7 @@ func doPhilStuff(index int, wg *sync.WaitGroup, forks map[int]chan bool) {
 	wg.Done()
 }
 
+// main starts five philosophers and waits for them to finish.
 func main() {
 	var wg sync.WaitGroup
 	philCount := 5
@@ -90,4 +92,4 @@ func main() {
 	} //start philosophers
 	wg.Wait() //wait here until everyone (10 go routines) is done
 
-} //main
+}

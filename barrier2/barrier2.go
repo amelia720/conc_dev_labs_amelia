@@ -17,11 +17,12 @@
 // Author: Joseph Kehoe (Joseph.Kehoe@setu.ie)
 // Created on 30/9/2024
 // Modified by: Amelia Hamulewicz (C00296605@setu.ie)
-// Date modifed: 28/09/2026
+// Date modified: 28/09/2026
 // Description:
 // Create a reusable barrier so all go routines print Part A before any print Part B in each round.
 //--------------------------------------------
 
+// Package main demonstrates a reusable barrier across three rounds.
 package main
 
 import (
@@ -31,7 +32,7 @@ import (
 	"time"
 )
 
-// Reusable barrier using an atomic counter and two channels: Print Part A, wait at gate, the print Part B
+// doStuff uses a reusable barrier to make all goroutines finish Part A before any starts Part B, repeating this three times.
 func doStuff(goNum int, arrived *atomic.Int32, max int, wg *sync.WaitGroup, theChan chan bool, secondChan chan bool) bool {
 	for range 3 {
 		time.Sleep(time.Second)
@@ -64,6 +65,7 @@ func doStuff(goNum int, arrived *atomic.Int32, max int, wg *sync.WaitGroup, theC
 	return true
 } //end-doStuff
 
+// main starts ten goroutines and waits for them to finish.
 func main() {
 	totalRoutines := 10
 	var arrived atomic.Int32 //shared counter... starting value is 0
