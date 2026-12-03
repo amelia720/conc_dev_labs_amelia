@@ -1,4 +1,8 @@
 # Concurrent Development Labs
+
+## Github Project Link
+https://github.com/amelia720/conc_dev_labs_amelia
+
 ## How to run
 
 Open the main project folder in terminal, then run one exercise at a time using the commands below.
