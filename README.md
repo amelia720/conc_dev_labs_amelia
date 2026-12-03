@@ -22,6 +22,9 @@ Open the main project folder in terminal, then run one exercise at a time using 
 | 11. Producer-Consumer | Uses a buffered channel to pass events from a producer to a consumer. | `go run ./producer-consumer` |
 | 12. Readers-Writers | Uses mutexes to allow multiple readers or one writer at a time. | `go run ./reader-writer` |
 
+## Go Documentation
+[View the Go documentation](https://amelia720.github.io/conc_dev_labs_amelia/)
+
 ## Credits
 
 Template code by Dr. Joseph Kehoe.
